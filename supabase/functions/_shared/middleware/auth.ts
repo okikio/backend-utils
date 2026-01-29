@@ -1,10 +1,10 @@
 
 // middleware/auth.ts
 import type { Context, MiddlewareHandler, Next } from 'hono'
-import type { Session, User } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 
-import { createAdminClient, createUserClient } from '#shared/supabase.ts'
-import { unauthorized } from '@platform/backend/response/index.ts'
+import { createAdminClient, createUserClient } from '../utils/clients.ts'
+import { unauthorized } from '../response/mod.ts'
 import { getLogger } from './correlation.ts'
 
 export type AuthUserVariables = {

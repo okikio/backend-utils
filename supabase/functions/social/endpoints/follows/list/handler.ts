@@ -13,11 +13,11 @@ import type { EndpointHandler, EndpointMiddlewareHandler, FunctionAppEnv } from 
 import { authUserMiddleware, type AuthUserVariables } from '#shared/middleware/auth.ts'
 import { createValidator } from '#shared/middleware/validation.ts'
 
-import { paginate, internalServerError, withMeta } from '@platform/backend/response/index.ts'
-import { isErrorResponse } from '@platform/backend/response/errors.ts'
-import { buildPaginationMeta } from '@platform/backend/query/index.ts'
+import { paginate, internalServerError, withMeta } from '#shared/response/mod.ts'
+import { isErrorResponse } from '#shared/response/errors.ts'
+import { buildPaginationMeta } from '#shared/query/mod.ts'
 
-import { queryCollectionWithCount } from '#shared/query/execution/supabase.ts'
+import { queryCollectionWithCount } from '#shared/execution/supabase.ts'
 import { getLogger } from '#shared/middleware/correlation.ts'
 
 import { CURSOR_SECRET } from './_env.ts'
@@ -66,7 +66,7 @@ export const Middleware: EndpointMiddlewareHandler<AppEnv>[] = [
  * }
  * ```
  */
-export const Handler: EndpointHandler<AppEnv, typeof Definition> = async function (c) {
+export const Handler: EndpointHandler<AppEnv, typeof Definition> = async (c) => {
   const logger = getLogger(c)
   const user = c.get('user')
   const supabase = c.get('supabase')
@@ -87,7 +87,7 @@ export const Handler: EndpointHandler<AppEnv, typeof Definition> = async functio
     // Note: RLS ensures user can only see their own follows
     // ========================================================================
     const result = await queryCollectionWithCount({
-      supabase,
+      supabase: supabase.schema("public"),
       table: 'user_follows',
       spec: query,
       countStrategy: 'exact',

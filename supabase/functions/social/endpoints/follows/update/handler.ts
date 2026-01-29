@@ -10,12 +10,12 @@
 
 import type { EndpointHandler, EndpointMiddlewareHandler, FunctionAppEnv } from '#shared/server/types.ts'
 import type { FollowPreferences } from '../../../utils/_schemas.ts'
-import type { Json } from '@platform/shared/types/index.ts'
+import type { Json } from '#shared/types/database.ts'
 
 import { authUserMiddleware, type AuthUserVariables } from '#shared/middleware/auth.ts'
 import { createValidator } from '#shared/middleware/validation.ts'
 
-import { ok, notFound, forbidden, internalServerError } from '@platform/backend/response/index.ts'
+import { ok, notFound, forbidden, internalServerError } from '#shared/response/mod.ts'
 import { getLogger } from '#shared/middleware/correlation.ts'
 
 import { deepMergePreferences } from '../../../utils/_schemas.ts'
@@ -61,7 +61,7 @@ export const Middleware: EndpointMiddlewareHandler<AppEnv>[] = [
  * @throws 404 if follow not found
  * @throws 500 if database error
  */
-export const Handler: EndpointHandler<AppEnv, typeof Definition> = async function (c) {
+export const Handler: EndpointHandler<AppEnv, typeof Definition> = async (c) => {
   const logger = getLogger(c)
   const user = c.get('user')
   const supabase = c.get('supabase')

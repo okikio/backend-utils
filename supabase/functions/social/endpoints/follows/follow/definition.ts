@@ -15,8 +15,8 @@
 
 import type { EndpointDefinition } from '#shared/server/types.ts'
 
-import { makeSuccessResponseSchema } from '@platform/backend/response/schemas.ts'
-import { BaseJsonSchema } from '@platform/backend/endpoint/schemas.ts'
+import { makeSuccessResponseSchema } from '#shared/response/schemas.ts'
+import { BaseJsonSchema } from '#shared/server/schemas.ts'
 import { FollowPreferencesSchema, FollowItemSchema } from '../../../utils/_schemas.ts'
 import { z } from 'zod'
 

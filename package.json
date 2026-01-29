@@ -5,11 +5,11 @@
     "start:supabase": "supabase start && pnpm run:functions",
     "info:supabase": "supabase status",
     "run:functions": "supabase functions serve --env-file .env.local",
-    "db:types": "supabase gen types typescript --local > packages/shared/src/types/database.types.ts",
+    "db:types": "supabase gen types typescript --local > supabase/functions/_shared/types/database.ts",
     "stop:supabase": "supabase stop"
   },
   "devDependencies": {
-    "supabase": "^2.62.10",
+    "supabase": "^2.72.8",
     "typescript": "^5.9.3"
   },
   "pnpm": {

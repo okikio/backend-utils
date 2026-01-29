@@ -4,12 +4,12 @@ import type { EndpointHandler, EndpointMiddlewareHandler, FunctionAppEnv } from 
 import { authUserMiddleware, type AuthUserVariables } from '#shared/middleware/auth.ts'
 import { createValidator } from '#shared/middleware/validation.ts'
 
-import { paginate, internalServerError, withMeta } from '@platform/backend/response/index.ts'
+import { paginate, internalServerError, withMeta } from '#shared/response/mod.ts'
 import { getLogger } from '#shared/middleware/correlation.ts'
-import { buildPaginationMeta } from '@platform/backend/query/index.ts'
+import { buildPaginationMeta } from '#shared/query/mod.ts'
 
-import { queryCollectionWithCount } from '#shared/query/execution/supabase.ts'
-import { isErrorResponse } from '@platform/backend/response/errors.ts'
+import { queryCollectionWithCount } from '#shared/execution/supabase.ts'
+import { isErrorResponse } from '#shared/response/errors.ts'
 import { CURSOR_SECRET } from './_env.ts'
 
 import Definition from './definition.ts'
@@ -94,7 +94,7 @@ export const Middleware: EndpointMiddlewareHandler<AppEnv>[] = [
  * @throws 410 if cursor has expired
  * @throws 500 if database error
  */
-export const Handler: EndpointHandler<AppEnv, typeof Definition> = async function (c) {
+export const Handler: EndpointHandler<AppEnv, typeof Definition> = async (c) => {
   const logger = getLogger(c)
   const user = c.get('user')
   const supabase = c.get('supabase')
@@ -114,7 +114,7 @@ export const Handler: EndpointHandler<AppEnv, typeof Definition> = async functio
 
     // Execute query with base filters for RLS
     const result = await queryCollectionWithCount({
-      supabase,
+      supabase: supabase.schema("public"),
       table: 'likes',
       spec: parsed,
       countStrategy: 'estimated',

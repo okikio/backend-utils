@@ -9,12 +9,12 @@
  */
 
 import type { EndpointHandler, EndpointMiddlewareHandler, FunctionAppEnv } from '#shared/server/types.ts'
-import type { Json } from '@platform/shared/types/index.ts'
+import type { Json } from '#shared/types/database.ts'
 
 import { authUserMiddleware, type AuthUserVariables } from '#shared/middleware/auth.ts'
 import { createValidator } from '#shared/middleware/validation.ts'
 
-import { badRequest, conflict, created, internalServerError } from '@platform/backend/response/index.ts'
+import { badRequest, conflict, created, internalServerError } from '#shared/response/mod.ts'
 import { getLogger } from '#shared/middleware/correlation.ts'
 
 import {

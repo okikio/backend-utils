@@ -3,7 +3,7 @@ import type { EndpointHandler, EndpointMiddlewareHandler, FunctionAppEnv } from 
 
 import { authUserMiddleware, type AuthUserVariables } from '#shared/middleware/auth.ts'
 import { createValidator } from '#shared/middleware/validation.ts'
-import { ok, notFound, internalServerError } from '@platform/backend/response/index.ts'
+import { ok, notFound, internalServerError } from '#shared/response/mod.ts'
 import { getLogger } from '#shared/middleware/correlation.ts'
 
 import Definition from './definition.ts'

@@ -4,14 +4,14 @@
 
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { MiddlewareHandler, ValidationTargets } from 'hono'
-import type { ValidationErrorDetail } from '@platform/backend/response/schemas.ts'
+import type { ValidationErrorDetail } from '../response/schemas.ts'
 
 import { sValidator } from '@hono/standard-validator'
 import { HTTPException } from 'hono/http-exception'
 import { ZodError } from 'zod'
 
 import { getLogger } from './correlation.ts'
-import { internalServerError, validationFailed } from '@platform/backend/response/index.ts'
+import { internalServerError, validationFailed } from '../response/mod.ts'
 
 import { getDotPath } from '@standard-schema/utils'
 
@@ -55,7 +55,7 @@ export function createValidator<
   return async (c, next) => {
     try {
       // Important: await so we catch async rejections
-      await validator(c, next)
+      return await validator(c, next)
     } catch (err) {
       // If we already turned it into an HTTPException, let it bubble
       if (err instanceof HTTPException) {

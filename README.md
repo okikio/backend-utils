@@ -632,11 +632,11 @@ endpoints/my-endpoint/
 ### definition.ts — The Contract
 
 ```typescript
-import type { FilterRegistry } from '@platform/backend/query/schemas.ts'
+import type { FilterRegistry } from '#shared/server/query/schemas.ts'
 import type { EndpointDefinition } from '#shared/server/types.ts'
 
-import { makePaginationResultSchema } from '@platform/backend/response/schemas.ts'
-import { createEndpointQuerySchema } from '@platform/backend/query/query.ts'
+import { makePaginationResultSchema } from '#shared/response/schemas.ts'
+import { createEndpointQuerySchema } from '#shared/server/query/query.ts'
 import { z } from 'zod'
 
 import { CURSOR_SECRET } from './_env.ts'
@@ -702,7 +702,7 @@ import type {
 } from '#shared/server/types.ts'
 
 import { createValidator } from '#shared/middleware/validation.ts'
-import { paginate } from '@platform/backend/response/index.ts'
+import { paginate } from '#shared/response/mod.ts'
 import Definition from './definition.ts'
 
 export type AppEnv = FunctionAppEnv
@@ -811,7 +811,7 @@ LIMIT 20
 ### Success Responses
 
 ```typescript
-import { paginate, ok, created } from '@platform/backend/response/index.ts'
+import { paginate, ok, created } from '#shared/response/mod.ts'
 
 // Collection with pagination
 return c.json(...paginate(url, items, paginationMeta))
@@ -830,7 +830,7 @@ import {
   badRequest, 
   notFound, 
   internalServerError 
-} from '@platform/backend/response/index.ts'
+} from '#shared/response/mod.ts'
 
 // 400 Bad Request
 return c.json(...badRequest(path, 'Invalid filter'))

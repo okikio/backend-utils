@@ -13,9 +13,7 @@
     "hono-rate-limiter": "jsr:@hono-rate-limiter/hono-rate-limiter@0",
     "@hono-rate-limiter/redis": "jsr:@hono-rate-limiter/redis@0",
     "@hono/otel": "jsr:@hono/otel@1",
-    "#shared/": "../_shared/",
-    "@platform/shared/": "../../../packages/shared/src/",
-    "@platform/backend/": "../../../packages/backend/src/"
+    "#shared/": "../_shared/"
   },
   "compilerOptions": {
     "lib": [

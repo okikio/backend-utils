@@ -14,13 +14,18 @@
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { AuthUserVariables, AuthAdminVariables } from '../middleware/auth.ts'
 
+import { AsyncLocalStorage } from 'node:async_hooks'
+
 import { showRoutes } from 'hono/dev'
 import { HTTPException } from 'hono/http-exception'
 
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 
-import { logger as honoLogger } from 'hono/logger'
+import { configure, getConsoleSink, getLogger as logtapeGetLogger } from '@logtape/logtape'
+import { getPrettyFormatter, prettyFormatter } from "@logtape/pretty";
+
+import { honoLogger } from '@logtape/hono'
 import { prettyJSON } from 'hono/pretty-json'
 
 import { timing, type TimingVariables } from 'hono/timing'
@@ -28,7 +33,7 @@ import { requestId, type RequestIdVariables } from 'hono/request-id'
 import { secureHeaders, type SecureHeadersVariables } from 'hono/secure-headers'
 import { correlationMiddleware, getLogger, type CorrelationVariables } from '../middleware/correlation.ts'
 
-import { err, internalServerError } from '@platform/backend/response/index.ts'
+import { err, internalServerError } from '../response/mod.ts'
 
 /**
  * Context variables available throughout the request lifecycle.
@@ -134,6 +139,46 @@ const DEFAULT_OPTIONS: CreateAppOptions = {
   serviceName: 'api-service',
 }
 
+const formatter = getPrettyFormatter({
+  // Show timestamp
+  timestamp: "time",  // "time" | "date-time" | "date" | "rfc3339" | etc.
+
+  // Customize icons
+  icons: {
+    info: "ℹ️",
+    error: "🔥"
+  },
+
+  // Control colors
+  colors: true,
+
+  // Category display
+  categoryWidth: 20,
+  categoryTruncate: "middle",  // "middle" | "end" | false
+
+  // Word wrapping
+  wordWrap: true,  // true | false | number
+
+  // Show properties
+  properties: true,
+});
+
+await configure({
+  contextLocalStorage: new AsyncLocalStorage(),
+  sinks: {
+    console: getConsoleSink({ formatter })
+  },
+  loggers: [ 
+    // Keep meta visible during development/debugging:
+    { category: ["logtape", "meta"], lowestLevel: "warning", sinks: ["console"] },
+
+    // Your app logs:
+    { category: ["service"], lowestLevel: "debug", sinks: ["console"] },
+  ]
+});
+
+logtapeGetLogger(["service", "boot"]).info("LogTape configured");
+
 /**
  * Creates a configured Hono app instance for Supabase Edge Functions.
  * 
@@ -196,9 +241,14 @@ export function createApp(
     app.use('*', cors(corsConfig))
   }
 
-  // 5. Logging
+  // 5. LogTape HTTP request logging (replaces hono/logger)
   if (config.logger) {
-    app.use('*', honoLogger())
+    app.use('*', honoLogger({
+      category: ["service", config.serviceName, 'http'],
+      level: 'info',
+      format: config.prettyJson ? 'dev' : 'combined',  // dev format for pretty, combined for structured
+      logRequest: true,              // Log at request start (default: false)
+    }))
   }
 
   // 6. Timing (for performance monitoring)
@@ -240,14 +290,14 @@ export function createApp(
     // HTTPException with status/message but no response
     if (_err instanceof HTTPException) {
       const status = _err.status
-      logger.error('HTTP exception', { status, message: _err.message })
-
+      logger.error('HTTP exception ({status}) {message}', { status, message: _err.message })
+      
       const [error, actualStatus, headers] = err(status, c.req.path, _err.message)
       return c.json(error, actualStatus, headers)
     }
 
     // Unexpected errors
-    logger.fatal('Unhandled error', {
+    logger.fatal('Unhandled error: {message}', {
       error_type: _err?.constructor?.name,
       message: _err instanceof Error ? _err.message : 'Unknown error',
       stack: _err instanceof Error ? _err.stack : undefined,
